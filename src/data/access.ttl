@@ -1,0 +1,286 @@
+# Access: a vocabulary for access rights over datasets, extending W3C Web
+# Access Control and ODRL 2.2.
+#
+# This file holds terms only. The shapes that validate rules written with
+# them are in access.shapes.ttl.
+
+@prefix access: <https://linked.cm/ont/access/> .
+@prefix acl:  <http://www.w3.org/ns/auth/acl#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix odrl: <http://www.w3.org/ns/odrl/2/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://linked.cm/ont/access/> a owl:Ontology ;
+    rdfs:label "Access"@en ;
+    owl:versionInfo "1.0.0" ;
+    owl:versionIRI <https://linked.cm/ont/access/1.0.0> ;
+    vann:preferredNamespacePrefix "access" ;
+    vann:preferredNamespaceUri "https://linked.cm/ont/access/" ;
+    rdfs:comment """A small extension of W3C Web Access Control (acl:), which is used unchanged, and of ODRL 2.2 (odrl:). It adds eight modes, roles, the four built-in roles, credentials, accounts (agents that log in with a username and a password), what a rule may carry beside its modes (proposals, a validity interval, a branch), the workspace's four-eyes setting, the scope of an ODRL rule, and the terms of stored grants."""@en ;
+    rdfs:comment """Usage. A rule is an acl:Authorization naming who (acl:agent, an agent by IRI such as a WebID or an account; acl:agentGroup, a role; acl:agentClass, foaf:Agent for everyone or acl:AuthenticatedAgent for every verified agent), which modes (acl:mode) and over what: acl:accessTo one dataset (an IRI the registry describes as a dcat:Dataset) or acl:default the workspace (the IRI the registry describes as the dcat:Catalog; the rule then holds in every dataset of it, later ones included)."""@en ;
+    rdfs:comment """Rules by shape. A rule may instead be an odrl:Permission standing alone (no odrl:Policy around it): odrl:assignee names who (an agent, a role, foaf:Agent or acl:AuthenticatedAgent), odrl:action the modes (acl:Read, access:Create, access:Edit, access:Delete, or the shorthands acl:Write and acl:Append), odrl:target SHACL node shapes and access:scope one dataset. It gives its modes over the nodes of each target shape: the nodes typed with one of the shape's target classes or a subclass of one, on which it covers rdf:type and the predicates the shape's own property shapes declare as single IRIs (every predicate when it declares none). Rights add up: two shapes on one class give their union. Several assignees, actions or targets give every combination. A permission may carry access:validFrom and access:validUntil, never access:review or access:onBranch."""@en ;
+    rdfs:comment """No .acl files and no containers: rules live in the workspace's rules dataset, and there are exactly two levels, a dataset and the workspace."""@en ;
+    rdfs:comment """Modes. acl:Read is read. acl:Write means create, edit and delete; acl:Append means create and edit; acl:Control is the access right (read and change the rules within the rule's scope). access:Create, access:Edit, access:Delete, access:Structure, access:Branch, access:HistoryView, access:HistoryWrite and access:Execute are this vocabulary's; access:HistoryWrite includes access:HistoryView. Read alone reads the current state: past versions, the history list and tags need access:HistoryView. A mode outside this list is refused when rules are checked, so a rule is never half understood."""@en ;
+    rdfs:comment """acl:origin, acl:trustedApp and acl:accessToClass are not used and are refused like unknown terms: an application is an agent with its own WebID, and rights over the nodes of a class are written as ODRL rules whose target is a SHACL shape."""@en .
+
+# Modes
+
+access:Create a rdfs:Class ;
+    rdfs:subClassOf acl:Access ;
+    rdfs:label "Create"@en ;
+    rdfs:comment "Add a node that does not exist."@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:Edit a rdfs:Class ;
+    rdfs:subClassOf acl:Access ;
+    rdfs:label "Edit"@en ;
+    rdfs:comment "Change a node that exists."@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:Delete a rdfs:Class ;
+    rdfs:subClassOf acl:Access ;
+    rdfs:label "Delete"@en ;
+    rdfs:comment "Remove a node."@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:Structure a rdfs:Class ;
+    rdfs:subClassOf acl:Access ;
+    rdfs:label "Structure"@en ;
+    rdfs:comment """Write the dataset's structure: shapes graphs, rule graphs, structure graphs and schema statements. Over the workspace (acl:default), also create datasets."""@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:Branch a rdfs:Class ;
+    rdfs:subClassOf acl:Access ;
+    rdfs:label "Branch"@en ;
+    rdfs:comment """Start a branch of the dataset. A branch gives no rights: on it each agent holds what its own rules give it there. The built-in roles access:Owner, access:Admin and access:Editor hold it whether or not their authorizations name it."""@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:HistoryView a rdfs:Class ;
+    rdfs:subClassOf acl:Access ;
+    rdfs:label "View history"@en ;
+    rdfs:comment """Read the dataset's history: past versions (time travel), the history list and tags. The built-in roles access:Owner, access:Admin and access:Editor hold it whether or not their authorizations name it; access:Viewer reads the current state only."""@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:HistoryWrite a rdfs:Class ;
+    rdfs:subClassOf acl:Access ;
+    rdfs:label "Write history"@en ;
+    rdfs:comment """Write the dataset's history: create, move and delete tags and prune history. Includes access:HistoryView. Deleting history records is no mode: owners and the dataset's admins only. The built-in roles access:Owner, access:Admin and access:Editor hold it whether or not their authorizations name it."""@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:Execute a rdfs:Class ;
+    rdfs:subClassOf acl:Access ;
+    rdfs:label "Execute"@en ;
+    rdfs:comment """Run a shape method over the dataset's data (a method of a shape such as Person.email(), run on a query's result). Necessary, never sufficient: the method's reads and writes are judged by the caller's own data rights. Checked by whoever runs the method; a store records and reports the mode."""@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+# Roles
+
+access:Role a rdfs:Class ;
+    rdfs:subClassOf vcard:Group ;
+    rdfs:label "Role"@en ;
+    rdfs:comment """A named role: its members by vcard:hasMember, its rights by the acl:Authorizations naming it with acl:agentGroup. A role is held at a scope, so each scope has its own group: the workspace's admins and a dataset's admins are two groups."""@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:Owner a rdfs:Class ;
+    rdfs:subClassOf access:Role ;
+    rdfs:label "Owner"@en ;
+    rdfs:comment """Built-in role, at the workspace only (acl:default). Modes: acl:Read, acl:Write, acl:Control, access:Structure, access:Execute, the same data rights as access:Admin, and access:Branch, access:HistoryView and access:HistoryWrite whether or not the authorization names them. Its authorization carries no access:review, interval or branch. An owner differs in governance only: only an owner adds or removes a member of an access:Owner group, the last owner stays, and the owners' authorization cannot be changed or removed."""@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:Admin a rdfs:Class ;
+    rdfs:subClassOf access:Role ;
+    rdfs:label "Admin"@en ;
+    rdfs:comment """Built-in role, at the workspace or a dataset. Modes: acl:Read, acl:Write, acl:Control, access:Structure, access:Execute, and access:Branch, access:HistoryView and access:HistoryWrite whether or not the authorization names them. A workspace admin is admin of every dataset; at the dataset level Admin is the top role."""@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:Editor a rdfs:Class ;
+    rdfs:subClassOf access:Role ;
+    rdfs:label "Editor"@en ;
+    rdfs:comment "Built-in role, at the workspace or a dataset. Modes: acl:Read, acl:Write, access:Execute, and access:Branch, access:HistoryView and access:HistoryWrite whether or not the authorization names them."@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:Viewer a rdfs:Class ;
+    rdfs:subClassOf access:Role ;
+    rdfs:label "Viewer"@en ;
+    rdfs:comment "Built-in role, at the workspace or a dataset. Modes: acl:Read."@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+# Credentials
+
+access:Credential a rdfs:Class ;
+    rdfs:label "Credential"@en ;
+    rdfs:comment """A secret for a client that is not a Solid client (a script, CI, curl), attached to the agent it authenticates as by access:credential."""@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:credential a rdf:Property ;
+    rdfs:label "credential"@en ;
+    rdfs:comment "A credential that authenticates as this agent."@en ;
+    rdfs:range access:Credential ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:secretHash a rdf:Property ;
+    rdfs:label "secret hash"@en ;
+    rdfs:comment "The SHA-256 digest of the credential's secret, written by the server only."@en ;
+    rdfs:domain access:Credential ;
+    rdfs:range xsd:hexBinary ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:issuedBy a rdf:Property ;
+    rdfs:label "issued by"@en ;
+    rdfs:comment "Who issued (or last rotated) the credential's secret, written by the server only: the secret holds no right its issuer does not hold now."@en ;
+    rdfs:domain access:Credential ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+# Accounts
+
+access:Account a rdfs:Class ;
+    rdfs:label "Account"@en ;
+    rdfs:comment """An agent that logs in with a username and a password. An account is named in authorizations and role groups like any other agent; its node holds its username and what the server records about its password. The account's IRI is minted by the server and never derived from its username."""@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:username a rdf:Property ;
+    rdfs:label "username"@en ;
+    rdfs:comment """The account's login name, unique among the accounts: 1 to 64 characters of a-z, 0-9, full stop, underscore, hyphen, at sign and plus sign, the first a letter or a digit, stored in lower case (a name typed with capitals is the same name). admin is reserved."""@en ;
+    rdfs:domain access:Account ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:passwordHash a rdf:Property ;
+    rdfs:label "password hash"@en ;
+    rdfs:comment "The argon2id hash of the account's password as a PHC string, written by the server only and returned by no read."@en ;
+    rdfs:domain access:Account ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:passwordSetBy a rdf:Property ;
+    rdfs:label "password set by"@en ;
+    rdfs:comment "Who set the account's current password, written by the server only: the account itself, or the agent that created the account or reset its password."@en ;
+    rdfs:domain access:Account ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:passwordSetAt a rdf:Property ;
+    rdfs:label "password set at"@en ;
+    rdfs:comment "When the account's current password was set, written by the server only. A value states its timezone."@en ;
+    rdfs:domain access:Account ;
+    rdfs:range xsd:dateTime ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:mustChangePassword a rdf:Property ;
+    rdfs:label "must change password"@en ;
+    rdfs:comment "With true, the account's password was set by someone else: the account changes it before it does anything else. Written by the server only."@en ;
+    rdfs:domain access:Account ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:disabled a rdf:Property ;
+    rdfs:label "disabled"@en ;
+    rdfs:comment "With true, the account cannot log in. Its rules stay: a disabled account holds what it held once it is enabled again."@en ;
+    rdfs:domain access:Account ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+# What a rule carries beside its modes
+
+access:review a rdf:Property ;
+    rdfs:label "review"@en ;
+    rdfs:comment """With true, the rule's changing modes (create, edit, delete, structure, history write, access) are proposals: made on a branch and never applied to its target alone; read, branch, history view and execute are held as without it. Granting it, like any change to a rule, needs access over the rule's scope."""@en ;
+    rdfs:domain acl:Authorization ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:validFrom a rdf:Property ;
+    rdfs:label "valid from"@en ;
+    rdfs:comment """When a rule or grant starts to apply: an acl:Authorization or an odrl:Permission grants nothing before this time. A value states its timezone."""@en ;
+    rdfs:range xsd:dateTime ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:validUntil a rdf:Property ;
+    rdfs:label "valid until"@en ;
+    rdfs:comment """When a rule or grant stops applying: an acl:Authorization or an odrl:Permission grants nothing from this time on; after access:validFrom when both are stated. A value states its timezone."""@en ;
+    rdfs:range xsd:dateTime ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:onBranch a rdf:Property ;
+    rdfs:label "on branch"@en ;
+    rdfs:comment """The rule holds on the branch of this name of its dataset (acl:accessTo) and on the branches started from it, never on main. Being a member of a branch gives no rights; such a rule does, there only."""@en ;
+    rdfs:domain acl:Authorization ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+# The workspace's settings
+
+access:fourEyes a rdf:Property ;
+    rdfs:label "four eyes"@en ;
+    rdfs:comment """On the workspace (the registry's dcat:Catalog): with true, a merge holding a change to structure or to the rules needs an approval from someone other than the merger, even one holding apply. Refused while fewer than two named agents hold access over the workspace."""@en ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+# The scope of an ODRL rule
+
+access:scope a rdf:Property ;
+    rdfs:label "scope"@en ;
+    rdfs:comment "The dataset (a dcat:Dataset) an ODRL rule (an odrl:Permission or an odrl:Prohibition whose odrl:target is a SHACL node shape) holds in: exactly one per rule."@en ;
+    rdfs:domain odrl:Rule ;
+    rdfs:range dcat:Resource ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:property a rdf:Property ;
+    rdfs:label "property"@en ;
+    rdfs:comment "A property a prohibition hides on the nodes of its target shape (a field deny), for an implementation that supports prohibitions."@en ;
+    rdfs:domain odrl:Prohibition ;
+    rdfs:range rdf:Property ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+# Stored grants: a policy repository's record of grants, for applications
+# that keep grants as records rather than as rules.
+
+access:AccessGrant a rdfs:Class ;
+    rdfs:subClassOf odrl:Rule ;
+    rdfs:label "Access grant"@en ;
+    rdfs:comment "One stored grant of a policy repository: the fields a lookup queries on, and the complete grant as JSON in access:payload."@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:PolicyRegistry a rdfs:Class ;
+    rdfs:label "Policy registry"@en ;
+    rdfs:comment "A policy repository's registry node, which records the repository's version."@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:action a rdf:Property ;
+    rdfs:label "action"@en ;
+    rdfs:comment "One action a grant covers, such as read or write; a grant may cover several."@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:assignee a rdf:Property ;
+    rdfs:label "assignee"@en ;
+    rdfs:comment "The agent (a WebID) a grant is given to."@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:effect a rdf:Property ;
+    rdfs:label "effect"@en ;
+    rdfs:comment "Whether a grant permits or prohibits; a grant without one permits."@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:targetKey a rdf:Property ;
+    rdfs:label "target key"@en ;
+    rdfs:comment "The canonical form of the selector a grant targets, so grants can be looked up by target."@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:payload a rdf:Property ;
+    rdfs:label "payload"@en ;
+    rdfs:comment "The complete grant as serialized JSON, so a grant read back equals the grant stored."@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:derivedFromGrant a rdf:Property ;
+    rdfs:label "derived from grant"@en ;
+    rdfs:comment "The grant a delegated grant was derived from."@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:version a rdf:Property ;
+    rdfs:label "version"@en ;
+    rdfs:comment "The version of a policy registry."@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .

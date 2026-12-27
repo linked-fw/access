@@ -1,0 +1,454 @@
+# The shapes that validate rules written with the access vocabulary
+# (access.ttl) over W3C Web Access Control (acl:) and ODRL 2.2 (odrl:).
+#
+# A rules dataset is validated against these shapes together with the
+# registry's description of the workspace (a dcat:Catalog) and its datasets
+# (dcat:Dataset), which the validation adds to the data graph as read-only
+# data.
+#
+# The data graph carries no ontology, so a built-in role's group is
+# recognised by its own type: every shape below names access:Role and the
+# four built-in roles explicitly rather than relying on rdfs:subClassOf.
+
+@prefix access: <https://linked.cm/ont/access/> .
+@prefix acl:  <http://www.w3.org/ns/auth/acl#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix odrl: <http://www.w3.org/ns/odrl/2/> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://linked.cm/ont/access/shapes> a owl:Ontology ;
+    rdfs:label "Shapes of the access vocabulary"@en ;
+    owl:versionInfo "1.0.0" ;
+    owl:versionIRI <https://linked.cm/ont/access/shapes/1.0.0> ;
+    owl:imports <https://linked.cm/ont/access/> .
+
+# One rule.
+
+access:AuthorizationShape a sh:NodeShape ;
+    rdfs:label "Authorization"@en ;
+    sh:targetClass acl:Authorization ;
+    sh:message "An authorization names who (acl:agent, acl:agentGroup or acl:agentClass)."@en ;
+    sh:or (
+        [ sh:path acl:agent ; sh:minCount 1 ]
+        [ sh:path acl:agentGroup ; sh:minCount 1 ]
+        [ sh:path acl:agentClass ; sh:minCount 1 ]
+    ) ;
+    sh:property access:AuthorizationAgentShape ,
+        access:AuthorizationGroupShape ,
+        access:AuthorizationClassShape ,
+        access:AuthorizationAccessToShape ,
+        access:AuthorizationDefaultShape ,
+        access:AuthorizationModeShape ,
+        access:AuthorizationOriginShape ,
+        access:AuthorizationTrustedAppShape ,
+        access:AuthorizationAccessToClassShape ,
+        access:AuthorizationReviewShape ,
+        access:AuthorizationValidFromShape ,
+        access:AuthorizationValidUntilShape ,
+        access:AuthorizationIntervalShape ,
+        access:AuthorizationOnBranchShape .
+
+access:AuthorizationScopeShape a sh:NodeShape ;
+    sh:targetClass acl:Authorization ;
+    sh:message "An authorization holds over exactly one of acl:accessTo (a dataset) and acl:default (the workspace)."@en ;
+    sh:xone (
+        [ sh:path acl:accessTo ; sh:minCount 1 ]
+        [ sh:path acl:default ; sh:minCount 1 ]
+    ) .
+
+access:AuthorizationAgentShape a sh:PropertyShape ;
+    sh:path acl:agent ;
+    sh:nodeKind sh:IRI ;
+    sh:message "acl:agent names an agent by IRI."@en .
+
+access:AuthorizationGroupShape a sh:PropertyShape ;
+    sh:path acl:agentGroup ;
+    sh:nodeKind sh:IRI ;
+    sh:or (
+        [ sh:class access:Role ]
+        [ sh:class access:Owner ]
+        [ sh:class access:Admin ]
+        [ sh:class access:Editor ]
+        [ sh:class access:Viewer ]
+    ) ;
+    sh:message "acl:agentGroup names a role (access:Role or a built-in role)."@en .
+
+access:AuthorizationClassShape a sh:PropertyShape ;
+    sh:path acl:agentClass ;
+    sh:in ( foaf:Agent acl:AuthenticatedAgent ) ;
+    sh:message "acl:agentClass is foaf:Agent (everyone) or acl:AuthenticatedAgent."@en .
+
+access:AuthorizationAccessToShape a sh:PropertyShape ;
+    sh:path acl:accessTo ;
+    sh:maxCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:message "An authorization names at most one dataset."@en .
+
+access:AuthorizationDefaultShape a sh:PropertyShape ;
+    sh:path acl:default ;
+    sh:maxCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:message "An authorization names at most one workspace."@en .
+
+access:AuthorizationModeShape a sh:PropertyShape ;
+    sh:path acl:mode ;
+    sh:minCount 1 ;
+    sh:in ( acl:Read acl:Write acl:Append acl:Control access:Create access:Edit access:Delete access:Structure access:Branch access:HistoryView access:HistoryWrite access:Execute ) ;
+    sh:message "acl:mode is acl:Read, acl:Write, acl:Append, acl:Control, access:Create, access:Edit, access:Delete, access:Structure, access:Branch, access:HistoryView, access:HistoryWrite or access:Execute."@en .
+
+access:AuthorizationOriginShape a sh:PropertyShape ;
+    sh:path acl:origin ;
+    sh:maxCount 0 ;
+    sh:message "acl:origin is not used: an application is an agent with its own WebID."@en .
+
+access:AuthorizationTrustedAppShape a sh:PropertyShape ;
+    sh:path acl:trustedApp ;
+    sh:maxCount 0 ;
+    sh:message "acl:trustedApp is not used: an application is an agent with its own WebID."@en .
+
+access:AuthorizationAccessToClassShape a sh:PropertyShape ;
+    sh:path acl:accessToClass ;
+    sh:maxCount 0 ;
+    sh:message "acl:accessToClass is not used: rights over the nodes of a class are written as ODRL rules whose target is a SHACL shape."@en .
+
+# What a rule carries beside its modes: proposals, a validity interval, a
+# branch.
+
+access:AuthorizationReviewShape a sh:PropertyShape ;
+    sh:path access:review ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:boolean ;
+    sh:message "An authorization carries at most one access:review, an xsd:boolean."@en .
+
+access:AuthorizationValidFromShape a sh:PropertyShape ;
+    sh:path access:validFrom ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:dateTime ;
+    sh:pattern "(Z|[+-][0-9][0-9]:[0-9][0-9])$" ;
+    sh:message "An authorization carries at most one access:validFrom, an xsd:dateTime stating its timezone."@en .
+
+access:AuthorizationValidUntilShape a sh:PropertyShape ;
+    sh:path access:validUntil ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:dateTime ;
+    sh:pattern "(Z|[+-][0-9][0-9]:[0-9][0-9])$" ;
+    sh:message "An authorization carries at most one access:validUntil, an xsd:dateTime stating its timezone."@en .
+
+access:AuthorizationIntervalShape a sh:PropertyShape ;
+    sh:path access:validFrom ;
+    sh:lessThan access:validUntil ;
+    sh:message "An authorization's access:validFrom comes before its access:validUntil: an empty interval grants nothing."@en .
+
+access:AuthorizationOnBranchShape a sh:PropertyShape ;
+    sh:path access:onBranch ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:pattern "^[A-Za-z0-9_-][A-Za-z0-9._-]{0,63}$" ;
+    sh:not [ sh:in ( "main" ) ] ;
+    sh:message "An authorization names at most one branch (access:onBranch), by a branch name other than main."@en .
+
+access:AuthorizationBranchScopeShape a sh:PropertyShape ;
+    sh:targetSubjectsOf access:onBranch ;
+    sh:path acl:accessTo ;
+    sh:minCount 1 ;
+    sh:message "An authorization limited to a branch (access:onBranch) holds over one dataset (acl:accessTo): a branch is a dataset's."@en .
+
+access:AuthorizationStructureShape a sh:NodeShape ;
+    sh:targetClass acl:Authorization ;
+    sh:message "An authorization granting access:Structure grants acl:Read too: changing structure means seeing it."@en ;
+    sh:or (
+        [ sh:not [ sh:path acl:mode ; sh:hasValue access:Structure ] ]
+        [ sh:path acl:mode ; sh:hasValue acl:Read ]
+    ) .
+
+# A rule by shape: an odrl:Permission standing alone, giving its assignees
+# read, create, edit or delete over the nodes of SHACL node shapes of one
+# dataset. Several assignees, actions or targets give every combination
+# (ODRL 2.2, section 2.7).
+
+access:PermissionShape a sh:NodeShape ;
+    rdfs:label "Permission"@en ;
+    sh:targetClass odrl:Permission ;
+    sh:closed true ;
+    sh:ignoredProperties ( rdf:type rdfs:label rdfs:comment ) ;
+    sh:message "A permission states who (odrl:assignee), which actions (odrl:action), over which node shapes (odrl:target), in which dataset (access:scope) and optionally when (access:validFrom, access:validUntil); nothing else: no access:review or access:onBranch, no condition, duty or refinement."@en ;
+    sh:property access:PermissionAssigneeShape ,
+        access:PermissionActionShape ,
+        access:PermissionTargetShape ,
+        access:PermissionScopeShape ,
+        access:PermissionValidFromShape ,
+        access:PermissionValidUntilShape ,
+        access:PermissionIntervalShape .
+
+access:PermissionAssigneeShape a sh:PropertyShape ;
+    sh:path odrl:assignee ;
+    sh:minCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:message "A permission names at least one assignee by IRI (odrl:assignee): an agent, a role, foaf:Agent (everyone) or acl:AuthenticatedAgent."@en .
+
+access:PermissionActionShape a sh:PropertyShape ;
+    sh:path odrl:action ;
+    sh:minCount 1 ;
+    sh:in ( acl:Read access:Create access:Edit access:Delete acl:Write acl:Append ) ;
+    sh:message "odrl:action is acl:Read, access:Create, access:Edit, access:Delete, acl:Write or acl:Append: structure, access, branch, history and execute are held over a whole dataset (an acl:Authorization), never over a shape."@en .
+
+access:PermissionTargetShape a sh:PropertyShape ;
+    sh:path odrl:target ;
+    sh:minCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:message "A permission names at least one node shape by IRI (odrl:target)."@en .
+
+access:PermissionScopeShape a sh:PropertyShape ;
+    sh:path access:scope ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:message "A permission holds in exactly one dataset (access:scope)."@en .
+
+access:PermissionValidFromShape a sh:PropertyShape ;
+    sh:path access:validFrom ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:dateTime ;
+    sh:pattern "(Z|[+-][0-9][0-9]:[0-9][0-9])$" ;
+    sh:message "A permission carries at most one access:validFrom, an xsd:dateTime stating its timezone."@en .
+
+access:PermissionValidUntilShape a sh:PropertyShape ;
+    sh:path access:validUntil ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:dateTime ;
+    sh:pattern "(Z|[+-][0-9][0-9]:[0-9][0-9])$" ;
+    sh:message "A permission carries at most one access:validUntil, an xsd:dateTime stating its timezone."@en .
+
+access:PermissionIntervalShape a sh:PropertyShape ;
+    sh:path access:validFrom ;
+    sh:lessThan access:validUntil ;
+    sh:message "A permission's access:validFrom comes before its access:validUntil: an empty interval grants nothing."@en .
+
+access:ScopeShape a sh:NodeShape ;
+    rdfs:label "A permission's dataset"@en ;
+    sh:targetObjectsOf access:scope ;
+    sh:class dcat:Dataset ;
+    sh:message "access:scope names a dataset of the registry (a dcat:Dataset), never the workspace: a shape belongs to one dataset's shapes graphs."@en .
+
+# What a rule holds over: the registry's description.
+
+access:AccessToShape a sh:NodeShape ;
+    rdfs:label "A rule's dataset"@en ;
+    sh:targetObjectsOf acl:accessTo ;
+    sh:class dcat:Dataset ;
+    sh:message "acl:accessTo names a dataset of the registry (a dcat:Dataset)."@en .
+
+access:DefaultShape a sh:NodeShape ;
+    rdfs:label "A rule's workspace"@en ;
+    sh:targetObjectsOf acl:default ;
+    sh:class dcat:Catalog ;
+    sh:message "acl:default names the workspace (the registry's dcat:Catalog)."@en .
+
+# Roles.
+
+access:RoleShape a sh:NodeShape ;
+    rdfs:label "Role"@en ;
+    sh:targetClass access:Role , access:Owner , access:Admin , access:Editor , access:Viewer ;
+    sh:property access:RoleMemberShape .
+
+access:RoleMemberShape a sh:PropertyShape ;
+    sh:path vcard:hasMember ;
+    sh:nodeKind sh:IRI ;
+    sh:message "A role's members are agents named by IRI."@en .
+
+# The built-in roles: every authorization naming the group carries exactly
+# the role's modes.
+
+access:OwnerRoleShape a sh:NodeShape ;
+    rdfs:label "Owner"@en ;
+    sh:targetClass access:Owner ;
+    sh:property access:OwnerAuthorizationsShape .
+
+access:OwnerAuthorizationsShape a sh:PropertyShape ;
+    sh:path [ sh:inversePath acl:agentGroup ] ;
+    sh:node access:OwnerModesShape ;
+    sh:message "An owners' authorization holds over the workspace (acl:default) with exactly acl:Read, acl:Write, acl:Control, access:Structure and access:Execute (access:Branch, access:HistoryView and access:HistoryWrite allowed), always and on every branch, applied: no access:review, access:validFrom, access:validUntil or access:onBranch."@en .
+
+access:OwnerModesShape a sh:NodeShape ;
+    sh:property [
+        sh:path acl:mode ;
+        sh:in ( acl:Read acl:Write acl:Control access:Structure access:Execute access:Branch access:HistoryView access:HistoryWrite ) ;
+        sh:hasValue acl:Read , acl:Write , acl:Control , access:Structure , access:Execute
+    ] ;
+    sh:property [ sh:path acl:accessTo ; sh:maxCount 0 ] ;
+    sh:property [ sh:path acl:default ; sh:minCount 1 ] ;
+    sh:property [ sh:path access:review ; sh:maxCount 0 ] ;
+    sh:property [ sh:path access:validFrom ; sh:maxCount 0 ] ;
+    sh:property [ sh:path access:validUntil ; sh:maxCount 0 ] ;
+    sh:property [ sh:path access:onBranch ; sh:maxCount 0 ] .
+
+access:AdminRoleShape a sh:NodeShape ;
+    rdfs:label "Admin"@en ;
+    sh:targetClass access:Admin ;
+    sh:property access:AdminAuthorizationsShape .
+
+access:AdminAuthorizationsShape a sh:PropertyShape ;
+    sh:path [ sh:inversePath acl:agentGroup ] ;
+    sh:node access:AdminModesShape ;
+    sh:message "An admins' authorization carries exactly acl:Read, acl:Write, acl:Control, access:Structure and access:Execute (access:Branch, access:HistoryView and access:HistoryWrite allowed)."@en .
+
+access:AdminModesShape a sh:NodeShape ;
+    sh:property [
+        sh:path acl:mode ;
+        sh:in ( acl:Read acl:Write acl:Control access:Structure access:Execute access:Branch access:HistoryView access:HistoryWrite ) ;
+        sh:hasValue acl:Read , acl:Write , acl:Control , access:Structure , access:Execute
+    ] .
+
+access:EditorRoleShape a sh:NodeShape ;
+    rdfs:label "Editor"@en ;
+    sh:targetClass access:Editor ;
+    sh:property access:EditorAuthorizationsShape .
+
+access:EditorAuthorizationsShape a sh:PropertyShape ;
+    sh:path [ sh:inversePath acl:agentGroup ] ;
+    sh:node access:EditorModesShape ;
+    sh:message "An editors' authorization carries exactly acl:Read, acl:Write and access:Execute (access:Branch, access:HistoryView and access:HistoryWrite allowed)."@en .
+
+access:EditorModesShape a sh:NodeShape ;
+    sh:property [
+        sh:path acl:mode ;
+        sh:in ( acl:Read acl:Write access:Execute access:Branch access:HistoryView access:HistoryWrite ) ;
+        sh:hasValue acl:Read , acl:Write , access:Execute
+    ] .
+
+access:ViewerRoleShape a sh:NodeShape ;
+    rdfs:label "Viewer"@en ;
+    sh:targetClass access:Viewer ;
+    sh:property access:ViewerAuthorizationsShape .
+
+access:ViewerAuthorizationsShape a sh:PropertyShape ;
+    sh:path [ sh:inversePath acl:agentGroup ] ;
+    sh:node access:ViewerModesShape ;
+    sh:message "A viewers' authorization carries exactly acl:Read."@en .
+
+access:ViewerModesShape a sh:NodeShape ;
+    sh:property [
+        sh:path acl:mode ;
+        sh:in ( acl:Read ) ;
+        sh:hasValue acl:Read
+    ] .
+
+# The workspace's settings.
+
+access:FourEyesShape a sh:NodeShape ;
+    rdfs:label "Four eyes"@en ;
+    sh:targetSubjectsOf access:fourEyes ;
+    sh:class dcat:Catalog ;
+    sh:property access:FourEyesValueShape ;
+    sh:message "access:fourEyes is a setting of the workspace (the registry's dcat:Catalog)."@en .
+
+access:FourEyesValueShape a sh:PropertyShape ;
+    sh:path access:fourEyes ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:boolean ;
+    sh:message "The workspace carries at most one access:fourEyes, an xsd:boolean."@en .
+
+# Credentials.
+
+access:CredentialShape a sh:NodeShape ;
+    rdfs:label "Credential"@en ;
+    sh:targetClass access:Credential ;
+    sh:property access:CredentialAgentShape , access:CredentialSecretShape ,
+        access:CredentialIssuerShape .
+
+access:CredentialAgentShape a sh:PropertyShape ;
+    sh:path [ sh:inversePath access:credential ] ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:message "A credential authenticates as exactly one agent (named by IRI, by access:credential)."@en .
+
+access:CredentialSecretShape a sh:PropertyShape ;
+    sh:path access:secretHash ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:hexBinary ;
+    sh:message "A credential holds at most one access:secretHash, an xsd:hexBinary."@en .
+
+access:CredentialIssuerShape a sh:PropertyShape ;
+    sh:path access:issuedBy ;
+    sh:maxCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:message "A credential's secret has at most one issuer, named by IRI (access:issuedBy)."@en .
+
+# Accounts: agents that log in with a username and a password.
+
+access:AccountShape a sh:NodeShape ;
+    rdfs:label "Account"@en ;
+    sh:targetClass access:Account ;
+    sh:nodeKind sh:IRI ;
+    sh:message "An account is named by an IRI."@en ;
+    sh:property access:AccountUsernameShape , access:AccountUsernameReservedShape ,
+        access:AccountUsernameUniqueShape , access:AccountPasswordHashShape ,
+        access:AccountPasswordSetByShape , access:AccountPasswordSetAtShape ,
+        access:AccountMustChangePasswordShape , access:AccountDisabledShape .
+
+access:AccountUsernameShape a sh:PropertyShape ;
+    sh:path access:username ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:pattern "^[a-z0-9][a-z0-9._@+-]{0,63}$" ;
+    sh:message "An account has exactly one access:username: 1 to 64 characters of a-z, 0-9 and . _ - @ +, the first a letter or a digit, in lower case."@en .
+
+access:AccountUsernameReservedShape a sh:PropertyShape ;
+    sh:path access:username ;
+    sh:not [ sh:in ( "admin" ) ] ;
+    sh:message "The username admin is reserved for the server's local admin."@en .
+
+access:AccountUsernameUniqueShape a sh:PropertyShape ;
+    sh:path ( access:username [ sh:inversePath access:username ] ) ;
+    sh:maxCount 1 ;
+    sh:message "A username names one account: another account holds this access:username."@en .
+
+access:AccountPasswordHashShape a sh:PropertyShape ;
+    sh:path access:passwordHash ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:pattern "^\\$argon2id\\$v=19\\$m=[0-9]+,t=[0-9]+,p=[0-9]+\\$[A-Za-z0-9+/]+\\$[A-Za-z0-9+/]+$" ;
+    sh:message "An account holds at most one access:passwordHash, an argon2id hash as a PHC string."@en .
+
+access:AccountPasswordSetByShape a sh:PropertyShape ;
+    sh:path access:passwordSetBy ;
+    sh:maxCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:message "An account's password was set by at most one agent, named by IRI (access:passwordSetBy)."@en .
+
+access:AccountPasswordSetAtShape a sh:PropertyShape ;
+    sh:path access:passwordSetAt ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:dateTime ;
+    sh:pattern "(Z|[+-][0-9][0-9]:[0-9][0-9])$" ;
+    sh:message "An account carries at most one access:passwordSetAt, an xsd:dateTime stating its timezone."@en .
+
+access:AccountMustChangePasswordShape a sh:PropertyShape ;
+    sh:path access:mustChangePassword ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:boolean ;
+    sh:message "An account carries at most one access:mustChangePassword, an xsd:boolean."@en .
+
+access:AccountDisabledShape a sh:PropertyShape ;
+    sh:path access:disabled ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:boolean ;
+    sh:message "An account carries at most one access:disabled, an xsd:boolean."@en .
+
+# What a writer states of an account is stated of an access:Account. The terms
+# the server alone writes are not targeted: a writer that removes an account
+# cannot name its hash, which no read returns, so those may outlive their
+# account until the server removes them.
+access:AccountTermsShape a sh:NodeShape ;
+    rdfs:label "An account's terms"@en ;
+    sh:targetSubjectsOf access:username , access:disabled ;
+    sh:class access:Account ;
+    sh:message "access:username and access:disabled are stated of an access:Account."@en .
