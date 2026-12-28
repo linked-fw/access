@@ -79,7 +79,7 @@ export const issuedBy = {id: 'https://linked.cm/ont/access/issuedBy'};
 /** With true, the account's password was set by someone else: the account changes it before it does anything else. */
 export const mustChangePassword = {id: 'https://linked.cm/ont/access/mustChangePassword'};
 
-/** The rule holds on the branch of this name of its dataset (acl:accessTo) and on the branches started from it, never on main. */
+/** The rule holds on the branch of this name of its dataset (acl:accessTo of an acl:Authorization, access:scope of an odrl:Permission) and on the branches started… */
 export const onBranch = {id: 'https://linked.cm/ont/access/onBranch'};
 
 /** The argon2id hash of the account's password as a PHC string, written by the server only and returned by no read. */
