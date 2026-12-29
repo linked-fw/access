@@ -24,9 +24,9 @@
 
 <https://linked.cm/ont/access/shapes> a owl:Ontology ;
     rdfs:label "Shapes of the access vocabulary"@en ;
-    owl:versionInfo "1.1.0" ;
-    owl:versionIRI <https://linked.cm/ont/access/shapes/1.1.0> ;
-    owl:priorVersion <https://linked.cm/ont/access/shapes/1.0.0> ;
+    owl:versionInfo "1.1.1" ;
+    owl:versionIRI <https://linked.cm/ont/access/shapes/1.1.1> ;
+    owl:priorVersion <https://linked.cm/ont/access/shapes/1.1.0> ;
     owl:imports <https://linked.cm/ont/access/> .
 
 # One rule.
