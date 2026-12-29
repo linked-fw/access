@@ -1,5 +1,11 @@
 # @_linked/access
 
+## 1.1.1
+
+### Patch Changes
+
+- [#6](https://github.com/linked-fw/access/pull/6) [`31b5e06`](https://github.com/linked-fw/access/commit/31b5e067c0aa184093de7be60eb728770fbabc00) Thanks [@flyon](https://github.com/flyon)! - The ontology's comment on rules by shape: a permission covers the predicates its target shape declares with those of the shapes it extends through `core:isExtending`, and a shape that neither declares nor inherits a property shape covers `rdf:type` alone (it said every predicate). Both files are version 1.1.1, with `owl:priorVersion` the 1.1.0 ontology.
+
 ## 1.1.0
 
 ### Minor Changes
