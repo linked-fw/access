@@ -17,13 +17,14 @@
 
 <https://linked.cm/ont/access/> a owl:Ontology ;
     rdfs:label "Access"@en ;
-    owl:versionInfo "1.0.0" ;
-    owl:versionIRI <https://linked.cm/ont/access/1.0.0> ;
+    owl:versionInfo "1.1.0" ;
+    owl:versionIRI <https://linked.cm/ont/access/1.1.0> ;
+    owl:priorVersion <https://linked.cm/ont/access/1.0.0> ;
     vann:preferredNamespacePrefix "access" ;
     vann:preferredNamespaceUri "https://linked.cm/ont/access/" ;
     rdfs:comment """A small extension of W3C Web Access Control (acl:), which is used unchanged, and of ODRL 2.2 (odrl:). It adds eight modes, roles, the four built-in roles, credentials, accounts (agents that log in with a username and a password), what a rule may carry beside its modes (proposals, a validity interval, a branch), the workspace's four-eyes setting, the scope of an ODRL rule, and the terms of stored grants."""@en ;
     rdfs:comment """Usage. A rule is an acl:Authorization naming who (acl:agent, an agent by IRI such as a WebID or an account; acl:agentGroup, a role; acl:agentClass, foaf:Agent for everyone or acl:AuthenticatedAgent for every verified agent), which modes (acl:mode) and over what: acl:accessTo one dataset (an IRI the registry describes as a dcat:Dataset) or acl:default the workspace (the IRI the registry describes as the dcat:Catalog; the rule then holds in every dataset of it, later ones included)."""@en ;
-    rdfs:comment """Rules by shape. A rule may instead be an odrl:Permission standing alone (no odrl:Policy around it): odrl:assignee names who (an agent, a role, foaf:Agent or acl:AuthenticatedAgent), odrl:action the modes (acl:Read, access:Create, access:Edit, access:Delete, or the shorthands acl:Write and acl:Append), odrl:target SHACL node shapes and access:scope one dataset. It gives its modes over the nodes of each target shape: the nodes typed with one of the shape's target classes or a subclass of one, on which it covers rdf:type and the predicates the shape's own property shapes declare as single IRIs (every predicate when it declares none). Rights add up: two shapes on one class give their union. Several assignees, actions or targets give every combination. A permission may carry access:validFrom and access:validUntil, never access:review or access:onBranch."""@en ;
+    rdfs:comment """Rules by shape. A rule may instead be an odrl:Permission standing alone (no odrl:Policy around it): odrl:assignee names who (an agent, a role, foaf:Agent or acl:AuthenticatedAgent), odrl:action the modes (acl:Read, access:Create, access:Edit, access:Delete, or the shorthands acl:Write and acl:Append), odrl:target SHACL node shapes and access:scope one dataset. It gives its modes over the nodes of each target shape: the nodes typed with one of the shape's target classes or a subclass of one, on which it covers rdf:type and the predicates the shape's own property shapes declare as single IRIs (every predicate when it declares none). Rights add up: two shapes on one class give their union. Several assignees, actions or targets give every combination. A permission may carry what an authorization carries beside its modes: access:review, access:validFrom, access:validUntil and access:onBranch, with the same meaning."""@en ;
     rdfs:comment """No .acl files and no containers: rules live in the workspace's rules dataset, and there are exactly two levels, a dataset and the workspace."""@en ;
     rdfs:comment """Modes. acl:Read is read. acl:Write means create, edit and delete; acl:Append means create and edit; acl:Control is the access right (read and change the rules within the rule's scope). access:Create, access:Edit, access:Delete, access:Structure, access:Branch, access:HistoryView, access:HistoryWrite and access:Execute are this vocabulary's; access:HistoryWrite includes access:HistoryView. Read alone reads the current state: past versions, the history list and tags need access:HistoryView. A mode outside this list is refused when rules are checked, so a rule is never half understood."""@en ;
     rdfs:comment """acl:origin, acl:trustedApp and acl:accessToClass are not used and are refused like unknown terms: an application is an agent with its own WebID, and rights over the nodes of a class are written as ODRL rules whose target is a SHACL shape."""@en .
@@ -188,8 +189,7 @@ access:disabled a rdf:Property ;
 
 access:review a rdf:Property ;
     rdfs:label "review"@en ;
-    rdfs:comment """With true, the rule's changing modes (create, edit, delete, structure, history write, access) are proposals: made on a branch and never applied to its target alone; read, branch, history view and execute are held as without it. Granting it, like any change to a rule, needs access over the rule's scope."""@en ;
-    rdfs:domain acl:Authorization ;
+    rdfs:comment """With true, the rule's changing modes (create, edit, delete, structure, history write, access) are proposals: made on a branch and never applied to its target alone; read, branch, history view and execute are held as without it. It is carried by an acl:Authorization or an odrl:Permission; on a permission the proposals are its create, edit and delete over the nodes of its target shapes. Granting it, like any change to a rule, needs access over the rule's scope."""@en ;
     rdfs:range xsd:boolean ;
     rdfs:isDefinedBy <https://linked.cm/ont/access/> .
 
@@ -207,8 +207,7 @@ access:validUntil a rdf:Property ;
 
 access:onBranch a rdf:Property ;
     rdfs:label "on branch"@en ;
-    rdfs:comment """The rule holds on the branch of this name of its dataset (acl:accessTo) and on the branches started from it, never on main. Being a member of a branch gives no rights; such a rule does, there only."""@en ;
-    rdfs:domain acl:Authorization ;
+    rdfs:comment """The rule holds on the branch of this name of its dataset (acl:accessTo of an acl:Authorization, access:scope of an odrl:Permission) and on the branches started from it, never on main. Being a member of a branch gives no rights; such a rule does, there only."""@en ;
     rdfs:range xsd:string ;
     rdfs:isDefinedBy <https://linked.cm/ont/access/> .
 

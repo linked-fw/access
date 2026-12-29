@@ -24,8 +24,9 @@
 
 <https://linked.cm/ont/access/shapes> a owl:Ontology ;
     rdfs:label "Shapes of the access vocabulary"@en ;
-    owl:versionInfo "1.0.0" ;
-    owl:versionIRI <https://linked.cm/ont/access/shapes/1.0.0> ;
+    owl:versionInfo "1.1.0" ;
+    owl:versionIRI <https://linked.cm/ont/access/shapes/1.1.0> ;
+    owl:priorVersion <https://linked.cm/ont/access/shapes/1.0.0> ;
     owl:imports <https://linked.cm/ont/access/> .
 
 # One rule.
@@ -153,11 +154,13 @@ access:AuthorizationOnBranchShape a sh:PropertyShape ;
     sh:not [ sh:in ( "main" ) ] ;
     sh:message "An authorization names at most one branch (access:onBranch), by a branch name other than main."@en .
 
-access:AuthorizationBranchScopeShape a sh:PropertyShape ;
+access:AuthorizationBranchScopeShape a sh:NodeShape ;
     sh:targetSubjectsOf access:onBranch ;
-    sh:path acl:accessTo ;
-    sh:minCount 1 ;
-    sh:message "An authorization limited to a branch (access:onBranch) holds over one dataset (acl:accessTo): a branch is a dataset's."@en .
+    sh:or (
+        [ sh:path acl:accessTo ; sh:minCount 1 ]
+        [ sh:path access:scope ; sh:minCount 1 ]
+    ) ;
+    sh:message "A rule limited to a branch (access:onBranch) holds over one dataset (acl:accessTo of an authorization, access:scope of a permission): a branch is a dataset's."@en .
 
 access:AuthorizationStructureShape a sh:NodeShape ;
     sh:targetClass acl:Authorization ;
@@ -177,14 +180,16 @@ access:PermissionShape a sh:NodeShape ;
     sh:targetClass odrl:Permission ;
     sh:closed true ;
     sh:ignoredProperties ( rdf:type rdfs:label rdfs:comment ) ;
-    sh:message "A permission states who (odrl:assignee), which actions (odrl:action), over which node shapes (odrl:target), in which dataset (access:scope) and optionally when (access:validFrom, access:validUntil); nothing else: no access:review or access:onBranch, no condition, duty or refinement."@en ;
+    sh:message "A permission states who (odrl:assignee), which actions (odrl:action), over which node shapes (odrl:target), in which dataset (access:scope) and optionally when (access:validFrom, access:validUntil), on which branch (access:onBranch) and whether as proposals (access:review); nothing else: no condition, duty or refinement."@en ;
     sh:property access:PermissionAssigneeShape ,
         access:PermissionActionShape ,
         access:PermissionTargetShape ,
         access:PermissionScopeShape ,
         access:PermissionValidFromShape ,
         access:PermissionValidUntilShape ,
-        access:PermissionIntervalShape .
+        access:PermissionIntervalShape ,
+        access:PermissionReviewShape ,
+        access:PermissionOnBranchShape .
 
 access:PermissionAssigneeShape a sh:PropertyShape ;
     sh:path odrl:assignee ;
@@ -229,6 +234,20 @@ access:PermissionIntervalShape a sh:PropertyShape ;
     sh:path access:validFrom ;
     sh:lessThan access:validUntil ;
     sh:message "A permission's access:validFrom comes before its access:validUntil: an empty interval grants nothing."@en .
+
+access:PermissionReviewShape a sh:PropertyShape ;
+    sh:path access:review ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:boolean ;
+    sh:message "A permission carries at most one access:review, an xsd:boolean."@en .
+
+access:PermissionOnBranchShape a sh:PropertyShape ;
+    sh:path access:onBranch ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:pattern "^[A-Za-z0-9_-][A-Za-z0-9._-]{0,63}$" ;
+    sh:not [ sh:in ( "main" ) ] ;
+    sh:message "A permission names at most one branch (access:onBranch), by a branch name other than main."@en .
 
 access:ScopeShape a sh:NodeShape ;
     rdfs:label "A permission's dataset"@en ;
