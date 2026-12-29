@@ -18,7 +18,7 @@ stale; never edit them by hand.
 
 ## The data
 
-- `src/data/access.ttl`: the vocabulary (version 1.1.0), terms only. Rules are
+- `src/data/access.ttl`: the vocabulary (version 1.1.1), terms only. Rules are
   `acl:Authorization`s over W3C Web Access Control (`acl:`, used unchanged) or `odrl:Permission`s
   whose targets are SHACL node shapes. The file defines the modes `Create`, `Edit`, `Delete`,
   `Structure`, `Branch`, `HistoryView`, `HistoryWrite` and `Execute`; roles and the four built-in
