@@ -9,6 +9,15 @@
 # The data graph carries no ontology, so a built-in role's group is
 # recognised by its own type: every shape below names access:Role and the
 # four built-in roles explicitly rather than relying on rdfs:subClassOf.
+#
+# These shapes validate grants: authorizations and permissions. The terms an
+# implementation may support beyond them (prohibitions, access:unlisted,
+# access:includeSubShapes, acl:Control as a permission's action,
+# access:AuditView, audited shapes, access:rulesApproval) are not validated
+# here; where a rule form these shapes close meets one of them (a
+# permission's properties, its actions, an authorization's modes), they
+# refuse it. An implementation supporting such a term validates it with
+# shapes of its own.
 
 @prefix access: <https://linked.cm/ont/access/> .
 @prefix acl:  <http://www.w3.org/ns/auth/acl#> .
@@ -24,9 +33,9 @@
 
 <https://linked.cm/ont/access/shapes> a owl:Ontology ;
     rdfs:label "Shapes of the access vocabulary"@en ;
-    owl:versionInfo "1.1.1" ;
-    owl:versionIRI <https://linked.cm/ont/access/shapes/1.1.1> ;
-    owl:priorVersion <https://linked.cm/ont/access/shapes/1.1.0> ;
+    owl:versionInfo "1.2.0" ;
+    owl:versionIRI <https://linked.cm/ont/access/shapes/1.2.0> ;
+    owl:priorVersion <https://linked.cm/ont/access/shapes/1.1.1> ;
     owl:imports <https://linked.cm/ont/access/> .
 
 # One rule.

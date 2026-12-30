@@ -10,6 +10,12 @@ export const Account = {id: 'https://linked.cm/ont/access/Account'};
 /** Built-in role, at the workspace or a dataset. */
 export const Admin = {id: 'https://linked.cm/ont/access/Admin'};
 
+/** Read the audit log of an implementation that keeps one: who read and who changed which nodes of the dataset, and when; over the workspace (acl:default), of… */
+export const AuditView = {id: 'https://linked.cm/ont/access/AuditView'};
+
+/** An entry of the rules naming a SHACL node shape (odrl:target) of one dataset (access:scope) whose members' reads the dataset's audit log records, beside the… */
+export const AuditedShape = {id: 'https://linked.cm/ont/access/AuditedShape'};
+
 /** Start a branch of the dataset. */
 export const Branch = {id: 'https://linked.cm/ont/access/Branch'};
 
@@ -58,6 +64,9 @@ export const action = {id: 'https://linked.cm/ont/access/action'};
 /** The agent (a WebID) a grant is given to. */
 export const assignee = {id: 'https://linked.cm/ont/access/assignee'};
 
+/** With true, reads of the members of the entry's shape are recorded in the audit log; with false, the entry records nothing. */
+export const audit = {id: 'https://linked.cm/ont/access/audit'};
+
 /** A credential that authenticates as this agent. */
 export const credential = {id: 'https://linked.cm/ont/access/credential'};
 
@@ -72,6 +81,9 @@ export const effect = {id: 'https://linked.cm/ont/access/effect'};
 
 /** On the workspace (the registry's dcat:Catalog): with true, a merge holding a change to structure or to the rules needs an approval from someone other than the… */
 export const fourEyes = {id: 'https://linked.cm/ont/access/fourEyes'};
+
+/** With true, a rule by shape (an odrl:Permission or an odrl:Prohibition) also covers, on each node, the fields of every shape that extends one of its targets… */
+export const includeSubShapes = {id: 'https://linked.cm/ont/access/includeSubShapes'};
 
 /** Who issued (or last rotated) the credential's secret, written by the server only: the secret holds no right its issuer does not hold now. */
 export const issuedBy = {id: 'https://linked.cm/ont/access/issuedBy'};
@@ -100,7 +112,10 @@ export const property = {id: 'https://linked.cm/ont/access/property'};
 /** With true, the rule's changing modes (create, edit, delete, structure, history write, access) are proposals: made on a branch and never applied to its target… */
 export const review = {id: 'https://linked.cm/ont/access/review'};
 
-/** The dataset (a dcat:Dataset) an ODRL rule (an odrl:Permission or an odrl:Prohibition whose odrl:target is a SHACL node shape) holds in: exactly one per rule. */
+/** On the workspace (the registry's dcat:Catalog): with true, a change to the workspace's rules does not apply when written: it is made on a branch of the rules… */
+export const rulesApproval = {id: 'https://linked.cm/ont/access/rulesApproval'};
+
+/** The dataset (a dcat:Dataset) an ODRL rule (an odrl:Permission or an odrl:Prohibition whose odrl:target is a SHACL node shape) or an access:AuditedShape holds… */
 export const scope = {id: 'https://linked.cm/ont/access/scope'};
 
 /** The SHA-256 digest of the credential's secret, written by the server only. */
@@ -108,6 +123,9 @@ export const secretHash = {id: 'https://linked.cm/ont/access/secretHash'};
 
 /** The canonical form of the selector a grant targets, so grants can be looked up by target. */
 export const targetKey = {id: 'https://linked.cm/ont/access/targetKey'};
+
+/** With true, the fields a prohibition hides are not named where an answer lists the fields it withholds: a query naming one is answered as for a field its shape… */
+export const unlisted = {id: 'https://linked.cm/ont/access/unlisted'};
 
 /** The account's login name, unique among the accounts: 1 to 64 characters of a-z, 0-9, full stop, underscore, hyphen, at sign and plus sign, the first a letter… */
 export const username = {id: 'https://linked.cm/ont/access/username'};

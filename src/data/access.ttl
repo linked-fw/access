@@ -17,16 +17,17 @@
 
 <https://linked.cm/ont/access/> a owl:Ontology ;
     rdfs:label "Access"@en ;
-    owl:versionInfo "1.1.1" ;
-    owl:versionIRI <https://linked.cm/ont/access/1.1.1> ;
-    owl:priorVersion <https://linked.cm/ont/access/1.1.0> ;
+    owl:versionInfo "1.2.0" ;
+    owl:versionIRI <https://linked.cm/ont/access/1.2.0> ;
+    owl:priorVersion <https://linked.cm/ont/access/1.1.1> ;
     vann:preferredNamespacePrefix "access" ;
     vann:preferredNamespaceUri "https://linked.cm/ont/access/" ;
-    rdfs:comment """A small extension of W3C Web Access Control (acl:), which is used unchanged, and of ODRL 2.2 (odrl:). It adds eight modes, roles, the four built-in roles, credentials, accounts (agents that log in with a username and a password), what a rule may carry beside its modes (proposals, a validity interval, a branch), the workspace's four-eyes setting, the scope of an ODRL rule, and the terms of stored grants."""@en ;
+    rdfs:comment """A small extension of W3C Web Access Control (acl:), which is used unchanged, and of ODRL 2.2 (odrl:). It adds nine modes, roles, the four built-in roles, credentials, accounts (agents that log in with a username and a password), what a rule may carry beside its modes (proposals, a validity interval, a branch), the workspace's four-eyes and rules-approval settings, the scope of an ODRL rule, what a prohibition hides, rules reaching the shapes that extend their targets, audited shapes, and the terms of stored grants."""@en ;
     rdfs:comment """Usage. A rule is an acl:Authorization naming who (acl:agent, an agent by IRI such as a WebID or an account; acl:agentGroup, a role; acl:agentClass, foaf:Agent for everyone or acl:AuthenticatedAgent for every verified agent), which modes (acl:mode) and over what: acl:accessTo one dataset (an IRI the registry describes as a dcat:Dataset) or acl:default the workspace (the IRI the registry describes as the dcat:Catalog; the rule then holds in every dataset of it, later ones included)."""@en ;
     rdfs:comment """Rules by shape. A rule may instead be an odrl:Permission standing alone (no odrl:Policy around it): odrl:assignee names who (an agent, a role, foaf:Agent or acl:AuthenticatedAgent), odrl:action the modes (acl:Read, access:Create, access:Edit, access:Delete, or the shorthands acl:Write and acl:Append), odrl:target SHACL node shapes and access:scope one dataset. It gives its modes over the nodes of each target shape: the nodes typed with one of the shape's target classes or a subclass of one, on which it covers rdf:type and the predicates the shape's property shapes declare as single IRIs, with those of the shapes it extends through core:isExtending (https://linked.cm/ont/core/isExtending). A shape that neither declares nor inherits a property shape covers rdf:type alone, so a marker shape gives its members' type and no other field. Rights add up: two shapes on one class give their union. Several assignees, actions or targets give every combination. A permission may carry what an authorization carries beside its modes: access:review, access:validFrom, access:validUntil and access:onBranch, with the same meaning."""@en ;
+    rdfs:comment """Terms an implementation may support beyond grants. An odrl:Prohibition takes a permission's terms and takes away what grants give: its actions over the fields of its target shapes (or only those named by access:property), hidden on reads or refused on writes, access:unlisted keeping the hidden fields out of the lists of fields an answer withholds. access:includeSubShapes on a permission or a prohibition also reaches the fields of the shapes extending its targets. acl:Control as a permission's odrl:action delegates the management of rules over its target shapes in its dataset: its assignee writes permissions and prohibitions over those shapes, giving no action it does not hold itself. An access:AuditedShape names a shape whose members' reads a dataset's audit log records, read with access:AuditView. access:rulesApproval on the workspace makes changes to its rules wait for a second person's approval. An implementation that does not support one of these refuses a rule using it, so a rule is never half understood."""@en ;
     rdfs:comment """No .acl files and no containers: rules live in the workspace's rules dataset, and there are exactly two levels, a dataset and the workspace."""@en ;
-    rdfs:comment """Modes. acl:Read is read. acl:Write means create, edit and delete; acl:Append means create and edit; acl:Control is the access right (read and change the rules within the rule's scope). access:Create, access:Edit, access:Delete, access:Structure, access:Branch, access:HistoryView, access:HistoryWrite and access:Execute are this vocabulary's; access:HistoryWrite includes access:HistoryView. Read alone reads the current state: past versions, the history list and tags need access:HistoryView. A mode outside this list is refused when rules are checked, so a rule is never half understood."""@en ;
+    rdfs:comment """Modes. acl:Read is read. acl:Write means create, edit and delete; acl:Append means create and edit; acl:Control is the access right (read and change the rules within the rule's scope). access:Create, access:Edit, access:Delete, access:Structure, access:Branch, access:HistoryView, access:HistoryWrite, access:Execute and access:AuditView are this vocabulary's; access:HistoryWrite includes access:HistoryView. Read alone reads the current state: past versions, the history list and tags need access:HistoryView. A mode outside this list is refused when rules are checked, so a rule is never half understood."""@en ;
     rdfs:comment """acl:origin, acl:trustedApp and acl:accessToClass are not used and are refused like unknown terms: an application is an agent with its own WebID, and rights over the nodes of a class are written as ODRL rules whose target is a SHACL shape."""@en .
 
 # Modes
@@ -77,6 +78,12 @@ access:Execute a rdfs:Class ;
     rdfs:subClassOf acl:Access ;
     rdfs:label "Execute"@en ;
     rdfs:comment """Run a shape method over the dataset's data (a method of a shape such as Person.email(), run on a query's result). Necessary, never sufficient: the method's reads and writes are judged by the caller's own data rights. Checked by whoever runs the method; a store records and reports the mode."""@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:AuditView a rdfs:Class ;
+    rdfs:subClassOf acl:Access ;
+    rdfs:label "View audit log"@en ;
+    rdfs:comment """Read the audit log of an implementation that keeps one: who read and who changed which nodes of the dataset, and when; over the workspace (acl:default), of every dataset of it. The log names nodes, fields and records, never values, and this mode opens no data: whoever holds it reads the nodes' content only as other rules give it. The built-in role access:Owner holds it whether or not its authorization names it."""@en ;
     rdfs:isDefinedBy <https://linked.cm/ont/access/> .
 
 # Roles
@@ -213,6 +220,12 @@ access:onBranch a rdf:Property ;
 
 # The workspace's settings
 
+access:rulesApproval a rdf:Property ;
+    rdfs:label "rules approval"@en ;
+    rdfs:comment """On the workspace (the registry's dcat:Catalog): with true, a change to the workspace's rules does not apply when written: it is made on a branch of the rules, approved by someone other than its author who holds access over every scope it touches, and applied by merging that branch. Turning the setting off alone needs no approval where the workspace has one owner. For an implementation that supports it."""@en ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
 access:fourEyes a rdf:Property ;
     rdfs:label "four eyes"@en ;
     rdfs:comment """On the workspace (the registry's dcat:Catalog): with true, a merge holding a change to structure or to the rules needs an approval from someone other than the merger, even one holding apply. Refused while fewer than two named agents hold access over the workspace."""@en ;
@@ -223,8 +236,7 @@ access:fourEyes a rdf:Property ;
 
 access:scope a rdf:Property ;
     rdfs:label "scope"@en ;
-    rdfs:comment "The dataset (a dcat:Dataset) an ODRL rule (an odrl:Permission or an odrl:Prohibition whose odrl:target is a SHACL node shape) holds in: exactly one per rule."@en ;
-    rdfs:domain odrl:Rule ;
+    rdfs:comment "The dataset (a dcat:Dataset) an ODRL rule (an odrl:Permission or an odrl:Prohibition whose odrl:target is a SHACL node shape) or an access:AuditedShape holds in: exactly one per rule or entry."@en ;
     rdfs:range dcat:Resource ;
     rdfs:isDefinedBy <https://linked.cm/ont/access/> .
 
@@ -233,6 +245,33 @@ access:property a rdf:Property ;
     rdfs:comment "A property a prohibition hides on the nodes of its target shape (a field deny), for an implementation that supports prohibitions."@en ;
     rdfs:domain odrl:Prohibition ;
     rdfs:range rdf:Property ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:unlisted a rdf:Property ;
+    rdfs:label "unlisted"@en ;
+    rdfs:comment """With true, the fields a prohibition hides are not named where an answer lists the fields it withholds: a query naming one is answered as for a field its shape does not have. Without it, hidden fields are listed as withheld. For an implementation that supports prohibitions."""@en ;
+    rdfs:domain odrl:Prohibition ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:includeSubShapes a rdf:Property ;
+    rdfs:label "include sub-shapes"@en ;
+    rdfs:comment """With true, a rule by shape (an odrl:Permission or an odrl:Prohibition) also covers, on each node, the fields of every shape that extends one of its targets through core:isExtending, transitively, of which the node is a member: a permission's actions reach those fields, a prohibition hides or refuses them. Without it a rule covers its targets' fields and those of the shapes they extend, never a descendant's own fields. For an implementation that supports it."""@en ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+# Audited shapes
+
+access:AuditedShape a rdfs:Class ;
+    rdfs:label "Audited shape"@en ;
+    rdfs:comment """An entry of the rules naming a SHACL node shape (odrl:target) of one dataset (access:scope) whose members' reads the dataset's audit log records, beside the changes it records for every node. For an implementation that keeps an audit log."""@en ;
+    rdfs:isDefinedBy <https://linked.cm/ont/access/> .
+
+access:audit a rdf:Property ;
+    rdfs:label "audit"@en ;
+    rdfs:comment """With true, reads of the members of the entry's shape are recorded in the audit log; with false, the entry records nothing."""@en ;
+    rdfs:domain access:AuditedShape ;
+    rdfs:range xsd:boolean ;
     rdfs:isDefinedBy <https://linked.cm/ont/access/> .
 
 # Stored grants: a policy repository's record of grants, for applications
