@@ -1,5 +1,11 @@
 # @_linked/access
 
+## 1.2.1
+
+### Patch Changes
+
+- [#10](https://github.com/linked-fw/access/pull/10) [`4beb215`](https://github.com/linked-fw/access/commit/4beb2150e14d0873529bc6711631c480c07e3ad5) Thanks [@flyon](https://github.com/flyon)! - Publish the built package: 1.2.0 on npm holds no `lib/` (no vocabulary files, no module). `prepublishOnly` now builds before any publish.
+
 ## 1.2.0
 
 ### Minor Changes
