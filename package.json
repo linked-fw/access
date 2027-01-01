@@ -29,7 +29,8 @@
   "scripts": {
     "start": "linked dev",
     "build": "linked build",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "npm run build"
   },
   "keywords": [
     "linked",
